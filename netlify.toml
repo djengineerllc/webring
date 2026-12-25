@@ -11,6 +11,12 @@
         X-Content-Type-Options = "nosniff"
         Referrer-Policy= "no-referrer-when-downgrade"
 
+# Member sites load the mixer banner's font from here.
+[[headers]]
+    for = "/assets/fonts/*"
+    [headers.values]
+        Access-Control-Allow-Origin = "*"
+
 [[redirects]]
     from = "/next"
     to = "/.netlify/functions/next"

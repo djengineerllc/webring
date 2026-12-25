@@ -1,3 +1,4 @@
+/* global document */
 import { test, expect } from '@playwright/test'
 import { createRequire } from 'node:module'
 
@@ -56,4 +57,17 @@ test('map labels stay inside the map', async ({ page }) => {
         expect(box.x).toBeGreaterThanOrEqual(map.x)
         expect(box.x + box.width).toBeLessThanOrEqual(map.x + map.width)
     }
+})
+
+test('mixer banner shows the owner, its four buttons and the pixel font', async ({ page }) => {
+    await page.goto('/')
+
+    const banner = page.locator('webring-banner[theme="mixer"]')
+    await expect(banner).toContainText('Owned by Your Name Here')
+    await expect(banner.locator('.keys a')).toHaveText(['Prev', 'Random', 'Next', 'Beatmatch'])
+    await expect(banner.getByRole('link', { name: 'Beatmatch' }))
+        .toHaveAttribute('href', /\/beatmatch\?from=/)
+    await expect.poll(() => page.evaluate(() =>
+        [...document.fonts].filter(font => font.family.includes('Crossfade Pixel')).map(font => font.status)
+    )).toEqual(['loaded', 'loaded'])
 })

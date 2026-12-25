@@ -66,6 +66,7 @@ module.exports = function (config) {
     config.setBrowserSyncConfig({ middleware: [serveRingRoutes] })
 
     config.addPassthroughCopy('src/assets/images')
+    config.addPassthroughCopy('src/assets/fonts')
 
     return {
         dir: {
