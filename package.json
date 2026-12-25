@@ -11,8 +11,11 @@
   "scripts": {
     "start": "ELEVENTY_ENV=development eleventy --serve",
     "build": "ELEVENTY_ENV=production eleventy && npm run build:lambda",
-    "serve:lambda": "netlify-lambda serve _lambda",
-    "build:lambda": "netlify-lambda build _lambda"
+    "serve:lambda": "NODE_OPTIONS=--openssl-legacy-provider netlify-lambda serve _lambda",
+    "build:lambda": "NODE_OPTIONS=--openssl-legacy-provider netlify-lambda build _lambda",
+    "lint": "eslint .",
+    "test": "node --test tests/unit/*.test.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@11ty/eleventy": "^0.11.0",
@@ -21,6 +24,12 @@
     "cssesc": "^3.0.0",
     "html-minifier": "^4.0.0",
     "netlify-lambda": "^1.6.3",
-    "node-sass": "^4.14.1"
+    "sass": "1.32.13"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.63.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
   }
 }
