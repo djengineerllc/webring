@@ -9,10 +9,10 @@
     "url": "http://github.com/maxboeck/webring"
   },
   "scripts": {
-    "start": "ELEVENTY_ENV=development eleventy --serve",
-    "build": "ELEVENTY_ENV=production eleventy && npm run build:lambda",
-    "serve:lambda": "NODE_OPTIONS=--openssl-legacy-provider netlify-lambda serve _lambda",
-    "build:lambda": "NODE_OPTIONS=--openssl-legacy-provider netlify-lambda build _lambda",
+    "start": "cross-env ELEVENTY_ENV=development eleventy --serve",
+    "build": "cross-env ELEVENTY_ENV=production eleventy && npm run build:lambda",
+    "serve:lambda": "cross-env NODE_OPTIONS=--openssl-legacy-provider netlify-lambda serve _lambda",
+    "build:lambda": "cross-env NODE_OPTIONS=--openssl-legacy-provider netlify-lambda build _lambda",
     "lint": "eslint .",
     "test": "node --test tests/unit/*.test.mjs",
     "test:e2e": "playwright test"
@@ -21,6 +21,7 @@
     "@11ty/eleventy": "^0.11.0",
     "@11ty/eleventy-plugin-syntaxhighlight": "^3.0.1",
     "clean-css": "^4.2.3",
+    "cross-env": "^7.0.3",
     "cssesc": "^3.0.0",
     "html-minifier": "^4.0.0",
     "netlify-lambda": "^1.6.3",
