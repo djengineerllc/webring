@@ -1,6 +1,5 @@
-const fs = require('fs')
 const path = require('path')
-const sass = require('node-sass')
+const sass = require('sass')
 const CleanCSS = require('clean-css')
 const cssesc = require('cssesc')
 
@@ -106,7 +105,7 @@ module.exports = class {
             // if things go wrong
             if (isProd) {
                 // throw and abort in production
-                throw new Error(err)
+                throw new Error(err, { cause: err })
             } else {
                 // otherwise display the error overly
                 console.error(err)
