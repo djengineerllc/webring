@@ -46,3 +46,9 @@
     to = "/.netlify/functions/next-5"
     status = 301
     force = true
+
+[[redirects]]
+    from = "/beatmatch"
+    to = "/.netlify/functions/beatmatch"
+    status = 301
+    force = true

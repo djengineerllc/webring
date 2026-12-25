@@ -19,7 +19,9 @@ const call = (name, event) => {
 // An empty ring sends visitors to its home page.
 const destinations = members.length ? members.map(({ url }) => url) : ['/']
 
-for (const name of ['prev', 'next', 'skip-prev', 'skip-next', 'random']) {
+const routes = ['prev', 'next', 'skip-prev', 'skip-next', 'random', 'beatmatch']
+
+for (const name of routes) {
     test(`${name} redirects into the ring`, () => {
         const response = call(name, { headers: {} })
         assert.equal(response.statusCode, 303)

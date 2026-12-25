@@ -28,6 +28,7 @@ test('banner shows the owner and every ring link', async ({ page }) => {
         'Skip Next',
         'Random',
         'Next 5',
+        'Beatmatch',
         'List Sites'
     ])
     await expect(banner.getByRole('link', { name: 'Next', exact: true }))
