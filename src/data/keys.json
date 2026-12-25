@@ -1,0 +1,98 @@
+[
+    {
+        "camelot": "1A",
+        "name": "Ab minor"
+    },
+    {
+        "camelot": "1B",
+        "name": "B major"
+    },
+    {
+        "camelot": "2A",
+        "name": "Eb minor"
+    },
+    {
+        "camelot": "2B",
+        "name": "F# major"
+    },
+    {
+        "camelot": "3A",
+        "name": "Bb minor"
+    },
+    {
+        "camelot": "3B",
+        "name": "Db major"
+    },
+    {
+        "camelot": "4A",
+        "name": "F minor"
+    },
+    {
+        "camelot": "4B",
+        "name": "Ab major"
+    },
+    {
+        "camelot": "5A",
+        "name": "C minor"
+    },
+    {
+        "camelot": "5B",
+        "name": "Eb major"
+    },
+    {
+        "camelot": "6A",
+        "name": "G minor"
+    },
+    {
+        "camelot": "6B",
+        "name": "Bb major"
+    },
+    {
+        "camelot": "7A",
+        "name": "D minor"
+    },
+    {
+        "camelot": "7B",
+        "name": "F major"
+    },
+    {
+        "camelot": "8A",
+        "name": "A minor"
+    },
+    {
+        "camelot": "8B",
+        "name": "C major"
+    },
+    {
+        "camelot": "9A",
+        "name": "E minor"
+    },
+    {
+        "camelot": "9B",
+        "name": "G major"
+    },
+    {
+        "camelot": "10A",
+        "name": "B minor"
+    },
+    {
+        "camelot": "10B",
+        "name": "D major"
+    },
+    {
+        "camelot": "11A",
+        "name": "F# minor"
+    },
+    {
+        "camelot": "11B",
+        "name": "A major"
+    },
+    {
+        "camelot": "12A",
+        "name": "Db minor"
+    },
+    {
+        "camelot": "12B",
+        "name": "E major"
+    }
+]

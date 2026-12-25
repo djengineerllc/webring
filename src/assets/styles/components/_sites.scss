@@ -19,4 +19,9 @@
         width: 1%;
         text-align: center;
     }
+
+    &__empty td:first-child {
+        width: auto;
+        padding: 1rem;
+    }
 }

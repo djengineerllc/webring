@@ -12,7 +12,7 @@ test('homepage shows the ring, its members and its styles', async ({ page }) => 
 
     expect((await stylesheet).ok()).toBe(true)
     await expect(page.locator('h1')).toHaveText(meta.title)
-    await expect(page.locator('.sites tbody tr')).toHaveCount(members.length)
+    await expect(page.locator('.sites tbody tr:not(.sites__empty)')).toHaveCount(members.length)
     await expect(page.locator('svg a')).toHaveCount(members.length)
 })
 

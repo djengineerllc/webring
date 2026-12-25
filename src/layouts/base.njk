@@ -6,6 +6,8 @@
 
     <title>{{ title or meta.title }}</title>
 
+    <meta name="description" content="{{ meta.description }}">
+    <link rel="icon" type="image/svg+xml" href="/assets/images/{{ meta.image }}">
     <link rel="stylesheet" href="{{ '/assets/styles/main.css' | url }}">
     <link type="application/atom+xml" rel="alternate" href="/feeds.xml" title="{{ meta.title }}">
 </head>
@@ -15,7 +17,7 @@
     </main>
     <footer class="footer">
         [<a href="/">Home</a>] [<a href="{{ meta.repo }}">Source Code</a>]
-        <p>Built on <a href="https://github.com/maxboeck/webring">Max Böck's webring kit</a></p>
+        <p>Run by <a href="{{ meta.admins[0].url }}">{{ meta.admins[0].name }}</a>. Built on <a href="https://github.com/maxboeck/webring">Max Böck's webring kit</a></p>
     </footer>
 </body>
 </html>

@@ -1,4 +1,4 @@
-const { getRandom, getSource, redirect } = require('./common/utils')
+const { getSource, redirect, ring } = require('./common/utils')
 
 exports.handler = (event, context, callback) =>
-    callback(null, redirect(getRandom(getSource(event))))
+    callback(null, redirect(ring.getRandom(getSource(event))))

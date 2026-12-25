@@ -1,4 +1,4 @@
-const { getSource, getUpcoming } = require('./common/utils')
+const { getSource, ring } = require('./common/utils')
 const meta = require('../src/data/meta.json')
 
 const escapeHtml = text =>
@@ -6,7 +6,7 @@ const escapeHtml = text =>
 
 exports.handler = (event, context, callback) => {
     const title = `${escapeHtml(meta.title)}: the next 5 sites`
-    const items = getUpcoming(getSource(event), 5)
+    const items = ring.getUpcoming(getSource(event), 5)
         .map(
             ({ title, url }) =>
                 `<li><a href="${escapeHtml(url)}">${escapeHtml(title)}</a></li>`
@@ -27,7 +27,7 @@ exports.handler = (event, context, callback) => {
 <body>
 <main class="page"><section class="panel"><div class="panel__body">
 <h1>${title}</h1>
-<ol>${items}</ol>
+${items ? `<ol>${items}</ol>` : '<p>No other sites yet.</p>'}
 <p>[<a href="/#members">List Sites</a>]</p>
 </div></section></main>
 </body>

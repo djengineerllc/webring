@@ -1,0 +1,79 @@
+[
+    {
+        "title": "Example Booth",
+        "url": "https://booth.example/",
+        "feed": "https://booth.example/feed.xml",
+        "mix": {
+            "title": "Night Shift",
+            "url": "https://booth.example/mix",
+            "bpm": 124,
+            "key": "8A"
+        }
+    },
+    {
+        "title": "Example Mashups",
+        "url": "https://mashups.example/",
+        "feed": null,
+        "mix": {
+            "title": "Two Decks",
+            "url": "https://mashups.example/mix",
+            "bpm": 126,
+            "key": "9A"
+        }
+    },
+    {
+        "title": "Example Remixes",
+        "url": "https://remixes.example/",
+        "feed": "https://remixes.example/feed.xml",
+        "mix": {
+            "title": "Long Fade",
+            "url": "https://remixes.example/mix",
+            "bpm": 174,
+            "key": "4B"
+        }
+    },
+    {
+        "title": "Example Synths",
+        "url": "https://synths.example/",
+        "feed": null,
+        "mix": {
+            "title": "Patch Bay",
+            "url": "https://synths.example/mix",
+            "bpm": 98,
+            "key": "11B"
+        }
+    },
+    {
+        "title": "Example Radio",
+        "url": "https://www.radio.example/shows/",
+        "feed": "https://radio.example/feed.xml",
+        "mix": {
+            "title": "Dead Air",
+            "url": "https://radio.example/mix",
+            "bpm": 87,
+            "key": "4A"
+        }
+    },
+    {
+        "title": "Example Vinyl",
+        "url": "https://vinyl.example/",
+        "feed": null,
+        "mix": {
+            "title": "Run-out Groove",
+            "url": "https://vinyl.example/mix",
+            "bpm": 132,
+            "key": "1A"
+        }
+    },
+    {
+        "title": "Example Loops",
+        "url": "https://loops.example/",
+        "feed": "https://loops.example/feed.xml",
+        "mix": {
+            "title": "Four Bars",
+            "url": "https://loops.example/mix",
+            "bpm": 128,
+            "key": "8B"
+        }
+    }
+]

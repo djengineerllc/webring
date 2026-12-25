@@ -1,6 +1,8 @@
 <header class="masthead">
     <h1 class="masthead__title">{{ meta.title }}</h1>
-    <p class="masthead__tagline">{{ meta.description }}</p>
+    <div class="masthead__fader" aria-hidden="true"></div>
+    <p class="masthead__tagline">{{ meta.tagline }}</p>
+    <p class="masthead__description">{{ meta.description }}</p>
     <nav>
         [<a href="/#members">List Sites</a>]
         [<a href="/random">Random Site</a>]
@@ -11,16 +13,23 @@
 </header>
 
 <section class="panel" id="members">
-    <h2 class="panel__title">Sites in the ring ({{ members | length }})</h2>
+    <h2 class="panel__title">Now playing: {{ members | length }} site{{ "" if members | length == 1 else "s" }}</h2>
     <table class="sites">
-        <thead><tr><th>#</th><th>Site</th><th>RSS</th></tr></thead>
+        <thead><tr><th>Track</th><th>Site and featured mix</th><th>BPM</th><th>Key</th></tr></thead>
         <tbody>
         {% for member in members %}
             <tr>
                 <td>{{ loop.index }}</td>
-                <td><a href="{{ member.url }}">{{ member.title }}</a></td>
-                <td>{% if member.feed %}<a href="{{ member.feed }}" aria-label="RSS feed for {{ member.title }}">Feed</a>{% else %}-{% endif %}</td>
+                <td>
+                    <a href="{{ member.url }}">{{ member.title }}</a>
+                    {% if member.feed %}[<a href="{{ member.feed }}" aria-label="RSS feed for {{ member.title }}">RSS</a>]{% endif %}
+                    <br>&#9834; <a href="{{ member.mix.url }}">{{ member.mix.title }}</a>
+                </td>
+                <td>{{ member.mix.bpm }}</td>
+                <td>{{ member.mix.key }}</td>
             </tr>
+        {% else %}
+            <tr class="sites__empty"><td colspan="4">No sites yet. <a href="#join">Yours could be track 1.</a></td></tr>
         {% endfor %}
         </tbody>
     </table>
