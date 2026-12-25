@@ -44,3 +44,16 @@ test('sign-up form asks for an email address and says how it is used', async ({ 
     await expect(email).toHaveAttribute('required')
     await expect(email).toHaveAccessibleDescription(/Never published/)
 })
+
+test('map labels stay inside the map', async ({ page }) => {
+    await page.goto('/')
+
+    const map = await page.locator('svg.map').boundingBox()
+    const labels = await page.locator('svg.map text').all()
+    expect(labels).toHaveLength(members.length)
+    for (const label of labels) {
+        const box = await label.boundingBox()
+        expect(box.x).toBeGreaterThanOrEqual(map.x)
+        expect(box.x + box.width).toBeLessThanOrEqual(map.x + map.width)
+    }
+})

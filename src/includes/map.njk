@@ -2,6 +2,7 @@
 {% set ri = 50 %}
 {% set w = 720 %}
 {% set h = 340 %}
+{% set lineHeight = 20 %}
 {% set nodes = members|mapNodes(r, w, h) %}
 
 <svg class="map {% if members|length > 24 %}map--dense{% endif %}" viewBox="0 0 {{ w }} {{ h }}" xmlns="http://www.w3.org/2000/svg" xmlns:xlink= "http://www.w3.org/1999/xlink">
@@ -16,6 +17,10 @@
     {% endif %}
     {% for node in nodes %}
         <a href="{{ node.url }}" aria-label="{{ node.title }}"><circle r="10" cx="{{ node.x }}" cy="{{ node.y }}" class="map__node"></circle></a>
-        {% set right = node.x >= w/2 %}<text x="{{ node.x + (18 if right else -18) }}" y="{{ node.y + 5 }}" text-anchor="{{ 'start' if right else 'end' }}" class="map__tooltip">{{ node.title }}</text>
+        {% set right = node.x >= w/2 %}{% set labelX = node.x + (18 if right else -18) %}
+        {%- set labelY = node.y + 5 - (node.label.length - 1) * lineHeight / 2 -%}
+        <text text-anchor="{{ 'start' if right else 'end' }}" class="map__tooltip">
+            {%- for line in node.label %}<tspan x="{{ labelX }}" y="{{ labelY + loop.index0 * lineHeight }}">{{ line }}</tspan>{% endfor -%}
+        </text>
     {% endfor %}
 </svg>
