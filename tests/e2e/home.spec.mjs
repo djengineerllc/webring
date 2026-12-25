@@ -1,4 +1,4 @@
-/* global document */
+/* global document, location */
 import { test, expect } from '@playwright/test'
 import { createRequire } from 'node:module'
 
@@ -69,5 +69,20 @@ test('mixer banner shows the owner, its four buttons and the pixel font', async 
         .toHaveAttribute('href', /\/beatmatch\?from=/)
     await expect.poll(() => page.evaluate(() =>
         [...document.fonts].filter(font => font.family.includes('Crossfade Pixel')).map(font => font.status)
+    )).toEqual(['loaded', 'loaded'])
+})
+
+// Members load the banner from another origin, where browsers refuse font files
+// that the ring's server has not cleared for sharing.
+test('mixer banner gets its pixel font on another site', async ({ page, baseURL }) => {
+    // Same server, but a different origin from baseURL.
+    await page.goto('http://localhost:4173/code-of-conduct/')
+    await page.setContent(`<webring-banner owner="Test DJ" theme="mixer"></webring-banner>
+        <script async src="${baseURL}/embed.js"></script>`)
+    expect(await page.evaluate(() => location.origin)).not.toBe(baseURL)
+
+    await expect(page.locator('webring-banner')).toContainText('Owned by Test DJ')
+    await expect.poll(() => page.evaluate(() =>
+        [...document.fonts].map(font => font.status)
     )).toEqual(['loaded', 'loaded'])
 })

@@ -116,15 +116,12 @@ permalink: 'embed.js'
         }
     `;
 
-    // Fonts declared inside a shadow root are ignored, so add them to the page.
-    // Only the mixer theme needs them; without them it falls back to Courier.
+    // Fonts declared inside a shadow root are ignored, so this script adds them
+    // to the page. If it is blocked, the mixer falls back to Courier.
     const loadPixelFont = () => {
-        for (const weight of ['400', '700']) {
-            const url = `${ringUrl}/assets/fonts/silkscreen-latin-${weight}-normal.woff2`;
-            const font = new FontFace('Crossfade Pixel', `url("${url}")`, { weight, display: 'swap' });
-            document.fonts.add(font);
-            font.load().catch(() => {});
-        }
+        const script = document.createElement('script');
+        script.src = `${ringUrl}/mixer-font.js`;
+        document.head.append(script);
     };
 
     const mixerKeys = ['Prev', 'Random', 'Next', 'Beatmatch'];
