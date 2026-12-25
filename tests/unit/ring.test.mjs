@@ -58,9 +58,11 @@ test('rings with one or no members do not break', () => {
     const solo = createRing([first])
     assert.equal(solo.getByOffset(first.url, 1), first)
     assert.equal(solo.getRandom(first.url), first)
+    assert.equal(solo.getBeatmatch(first.url), first)
 
     const empty = createRing([])
     assert.equal(empty.getByOffset(first.url, 1), undefined)
     assert.equal(empty.getRandom(), undefined)
+    assert.equal(empty.getBeatmatch(first.url), undefined)
     assert.deepEqual(empty.getUpcoming(first.url, 5), [])
 })

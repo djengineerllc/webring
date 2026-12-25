@@ -1,3 +1,5 @@
+const { getClash } = require('./beatmatch')
+
 const parseUrl = value => {
     try {
         return new URL(value)
@@ -44,6 +46,23 @@ module.exports = members => {
         return members[(((index + offset) % length) + length) % length]
     }
 
+    // The member whose mix blends best with this one's, or a random one for
+    // non-members. The next member around the ring wins a tie.
+    const getBeatmatch = from => {
+        const index = getIndex(from)
+        if (index === -1) return getRandom()
+
+        const current = members[index]
+        return [...members.slice(index + 1), ...members.slice(0, index)].reduce(
+            (best, member) =>
+                getClash(current.mix, member.mix) <
+                getClash(current.mix, best.mix)
+                    ? member
+                    : best,
+            members[(index + 1) % members.length]
+        )
+    }
+
     // The members following this one, or the first ones for non-members.
     const getUpcoming = (from, count) => {
         const index = getIndex(from)
@@ -54,5 +73,5 @@ module.exports = members => {
         )
     }
 
-    return { getByOffset, getRandom, getUpcoming }
+    return { getBeatmatch, getByOffset, getRandom, getUpcoming }
 }

@@ -3,7 +3,15 @@ const htmlMinifier = require('html-minifier')
 
 // Netlify runs these functions in production. `eleventy --serve` does not, so
 // answer the same routes from the dev server.
-const ringRoutes = ['prev', 'next', 'skip-prev', 'skip-next', 'random', 'next-5']
+const ringRoutes = [
+    'prev',
+    'next',
+    'skip-prev',
+    'skip-next',
+    'random',
+    'next-5',
+    'beatmatch'
+]
 
 const serveRingRoutes = (req, res, next) => {
     const { pathname, searchParams } = new URL(req.url, 'http://localhost')
