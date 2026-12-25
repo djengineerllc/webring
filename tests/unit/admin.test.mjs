@@ -1,33 +1,12 @@
-// Runs the admin functions' logic with a stand-in store, GitHub and Google key.
+// Runs the admin functions' logic with a stand-in store, GitHub and signed-in user.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { SignJWT, generateKeyPair } from 'jose'
-import { createAuth } from '../../_admin/lib/auth.mjs'
 import { createHandler } from '../../_admin/lib/handler.mjs'
 import { createRepo } from '../../_admin/lib/github.mjs'
 import { createSignUps } from '../../_admin/lib/sign-ups.mjs'
 
 const SITE = 'https://ring.example'
-const OWNER = 'owner@example.com'
-const CLIENT = 'client-id'
-const SECRET = 'x'.repeat(32)
-
-const google = await generateKeyPair('RS256')
-const stranger = await generateKeyPair('RS256')
-
-const createToken = ({
-    key = google.privateKey,
-    issuer = 'https://accounts.google.com',
-    audience = CLIENT,
-    expires = '1h',
-    ...claims
-} = {}) =>
-    new SignJWT({ email: OWNER, email_verified: true, ...claims })
-        .setProtectedHeader({ alg: 'RS256' })
-        .setIssuer(issuer)
-        .setAudience(audience)
-        .setExpirationTime(expires)
-        .sign(key)
+const owner = { email: 'owner@example.com', roles: ['admin'] }
 
 const createStore = () => {
     const entries = new Map()
@@ -86,17 +65,12 @@ const existing = {
 const setUp = async (options = {}) => {
     const store = createStore()
     const signUps = createSignUps(store)
-    const auth = createAuth({
-        clientId: CLIENT, adminEmail: OWNER, secret: SECRET, keys: google.publicKey
-    })
     const github = createGitHub([existing], options.github)
-    const handle = createHandler({ clientId: CLIENT, auth, signUps, repo: github.repo })
-    const cookie = (await auth.createCookie()).split(';')[0]
 
-    const send = (route, { body, headers = {}, signedIn = true, origin = SITE } = {}) =>
-        handle(new Request(`${SITE}/admin/api/${route}`, {
+    const send = (route, { body, user = owner, origin = SITE } = {}) =>
+        createHandler({ getUser: async () => user, signUps, repo: github.repo })(new Request(`${SITE}/admin/api/${route}`, {
             method: body ? 'POST' : 'GET',
-            headers: { ...(signedIn && { cookie }), ...(body && { origin }), ...headers },
+            headers: body && { origin },
             body: body && JSON.stringify(body)
         }))
 
@@ -105,54 +79,21 @@ const setUp = async (options = {}) => {
     return { store, github, send, id }
 }
 
-test('the owner signs in with Google and gets a locked-down cookie', async () => {
-    const { send } = await setUp()
-    const login = await send('login', { signedIn: false, body: { credential: await createToken() } })
-    assert.equal(login.status, 200)
-    const cookie = login.headers.get('set-cookie')
-    for (const flag of ['HttpOnly', 'Secure', 'SameSite=Strict']) assert.ok(cookie.includes(flag))
-
-    const headers = { cookie: cookie.split(';')[0] }
-    assert.equal((await send('sign-ups', { signedIn: false, headers })).status, 200)
-})
-
-const refused = {
-    'another Google account': { email: 'someone@example.com' },
-    'an unverified email': { email_verified: false },
-    'a token for another app': { audience: 'other-app' },
-    'a token from another issuer': { issuer: 'https://evil.example' },
-    'an expired token': { expires: '-1m' },
-    'a forged signature': { key: stranger.privateKey }
+const strangers = {
+    'nobody signed in': [null, 401],
+    'a user without the role': [{ email: 'someone@example.com' }, 403],
+    'a user with another role': [{ email: 'someone@example.com', roles: ['member'] }, 403]
 }
-for (const [name, options] of Object.entries(refused)) {
-    test(`sign-in refuses ${name}`, async () => {
-        const { send } = await setUp()
-        const credential = await createToken(options)
-        const response = await send('login', { signedIn: false, body: { credential } })
-        assert.equal(response.status, 403)
-        assert.equal(response.headers.get('set-cookie'), null)
+for (const [name, [user, status]] of Object.entries(strangers)) {
+    test(`${name} cannot read or change anything`, async () => {
+        const { store, github, send, id } = await setUp()
+        assert.equal((await send('sign-ups', { user })).status, status)
+        assert.equal((await send('accept', { user, body: { signUps: [{ id, member }] } })).status, status)
+        assert.equal((await send('decline', { user, body: { ids: [id] } })).status, status)
+        assert.equal(store.entries.size, 1)
+        assert.equal(github.commits.length, 0)
     })
 }
-
-test('sign-in refuses a missing token', async () => {
-    const { send } = await setUp()
-    assert.equal((await send('login', { signedIn: false, body: {} })).status, 403)
-})
-
-test('nothing is readable or writable without a valid session', async () => {
-    const { store, github, send, id } = await setUp()
-    const otherAuth = createAuth({ clientId: CLIENT, adminEmail: OWNER, secret: 'y'.repeat(32) })
-    const forged = (await otherAuth.createCookie()).split(';')[0]
-
-    for (const headers of [{}, { cookie: forged }, { cookie: '__Host-ring-admin=nonsense' }]) {
-        const options = { signedIn: false, headers }
-        assert.equal((await send('sign-ups', options)).status, 401)
-        assert.equal((await send('accept', { ...options, body: { signUps: [{ id, member }] } })).status, 401)
-        assert.equal((await send('decline', { ...options, body: { ids: [id] } })).status, 401)
-    }
-    assert.equal(store.entries.size, 1)
-    assert.equal(github.commits.length, 0)
-})
 
 test("another site cannot act with the owner's session", async () => {
     const { github, send, id } = await setUp()
@@ -272,18 +213,24 @@ test('declining removes the sign-up without touching the ring', async () => {
     assert.equal(github.commits.length, 0)
 })
 
-test('the built functions load, and refuse to run without good settings', async t => {
+test('accepting without a GitHub token fails and keeps the sign-up', async () => {
+    const { store } = await setUp()
+    const signUps = createSignUps(store)
+    const repo = createRepo({ token: undefined, repo: 'o/r', fetch: () => assert.fail('called GitHub') })
+    const [{ id }] = await signUps.list()
+    const response = await createHandler({ getUser: async () => owner, signUps, repo })(
+        new Request(`${SITE}/admin/api/accept`, {
+            method: 'POST', headers: { origin: SITE }, body: JSON.stringify({ signUps: [{ id, member }] })
+        })
+    )
+    assert.equal(response.status, 502)
+    assert.equal(store.entries.size, 1)
+})
+
+test('the built functions load', async () => {
     const admin = await import('../../functions/admin.mjs')
     const signUp = await import('../../functions/sign-up.mjs')
     assert.equal(admin.config.path, '/admin/api/*')
+    assert.equal(typeof admin.default, 'function')
     assert.equal(typeof signUp.default.formSubmitted, 'function')
-
-    const settings = {
-        GOOGLE_CLIENT_ID: CLIENT, ADMIN_EMAIL: OWNER, SESSION_SECRET: 'short', GITHUB_TOKEN: 't'
-    }
-    t.after(() => Object.keys(settings).forEach(name => delete process.env[name]))
-    const request = () => new Request(`${SITE}/admin/api/session`)
-    assert.equal((await admin.default(request())).status, 503)
-    Object.assign(process.env, settings)
-    assert.equal((await admin.default(request())).status, 503)
 })

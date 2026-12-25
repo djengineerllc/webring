@@ -10,7 +10,8 @@
     <link rel="icon" type="image/svg+xml" href="/assets/images/{{ meta.image }}">
     <link rel="stylesheet" href="{{ '/assets/styles/main.css' | url }}">
     {% if admin %}<meta name="robots" content="noindex">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; connect-src 'self' https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; base-uri 'none'; form-action 'self'">
+    <meta name="referrer" content="same-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'self'">
     {% endif %}<link type="application/atom+xml" rel="alternate" href="/feeds.xml" title="{{ meta.title }}">
 </head>
 <body>

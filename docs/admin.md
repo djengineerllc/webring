@@ -1,6 +1,6 @@
 # Admin page
 
-`/admin/` is where the ring's owner accepts or declines sign-ups. Only the Google account in `ADMIN_EMAIL` can sign in.
+`/admin/` is where the ring's owner accepts or declines sign-ups. Sign-in is handled by Netlify Identity with Google, and only users with the `admin` role can see or change anything. The server checks the role on every request.
 
 - Each sign-up that passes Netlify's spam check is queued in Netlify Blobs by `_admin/sign-up.mjs`.
 - **Accept** commits the member to `src/data/members.json` on `master`, and Netlify republishes the ring. The email address is never committed.
@@ -11,17 +11,12 @@
 
 ## Setup
 
-1. **Google client ID.** On the [Clients page](https://console.cloud.google.com/auth/clients) of Google Cloud, create a client of type Web application. Under Authorized JavaScript origins, add `https://crossfade-ring.netlify.app`. No redirect address or client secret is needed.
-2. **GitHub token.** Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for the `webring` repository only, with Contents set to Read and write. When it expires, accepting stops working until it is replaced.
-3. **Netlify settings.** In the project's environment variables, add these, then redeploy:
+In the ring's Netlify project:
 
-| Name | Value |
-| --- | --- |
-| `GOOGLE_CLIENT_ID` | The client ID from step 1 |
-| `ADMIN_EMAIL` | The owner's Google account |
-| `SESSION_SECRET` | At least 32 random characters, such as from `openssl rand -hex 32` |
-| `GITHUB_TOKEN` | The token from step 2 |
+1. Open **Identity** and enable it.
+2. Under **Registration**, set the preference to **Invite only**, and add **Google** as an external provider with Netlify's default configuration.
+3. Under **Users**, invite the owner's Google address. Then open that user and give them the role `admin`.
+4. Create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) for the `webring` repository only, with Contents set to Read and write. Add it as the environment variable `GITHUB_TOKEN`, marked as secret, and redeploy. When it expires, accepting stops working until it is replaced.
+5. Open `/admin/` and sign in with Google.
 
-Mark `SESSION_SECRET` and `GITHUB_TOKEN` as secret. Never commit any of these.
-
-Changing `SESSION_SECRET` signs everyone out. Sessions last 8 hours.
+A role change takes effect at the next sign-in. To remove someone's access, delete the user under Identity.

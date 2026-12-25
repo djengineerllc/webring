@@ -1,10 +1,4 @@
 .admin {
-    &__sign-in:not([hidden]) {
-        display: flex;
-        justify-content: center;
-        min-height: 44px;
-    }
-
     &__group:not([hidden]) {
         display: flex;
         flex-wrap: wrap;

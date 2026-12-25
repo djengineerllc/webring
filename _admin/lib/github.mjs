@@ -21,6 +21,7 @@ export const createRepo = ({ token, repo, fetch = globalThis.fetch }) => {
     return {
         // Commits all the members at once, so Netlify republishes the ring once.
         async addMembers(added) {
+            if (!token) throw new Error('GITHUB_TOKEN is not set. See docs/admin.md')
             for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
                 const current = await fetch(`${url}?ref=${BRANCH}`, { headers })
                 if (!current.ok) throw new Error(`GitHub read failed: ${current.status}`)

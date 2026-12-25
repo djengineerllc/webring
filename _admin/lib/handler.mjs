@@ -2,15 +2,16 @@ import { InputError, readMember } from './member.mjs'
 import { isId } from './sign-ups.mjs'
 
 const MAX_GROUP = 50
+// Given by hand under Identity in Netlify. Signing up doesn't grant it.
+const OWNER_ROLE = 'admin'
 
-const reply = (status, body, headers = {}) =>
+const reply = (status, body) =>
     new Response(JSON.stringify(body), {
         status,
         headers: {
             'Content-Type': 'application/json',
             'Cache-Control': 'no-store',
-            'X-Content-Type-Options': 'nosniff',
-            ...headers
+            'X-Content-Type-Options': 'nosniff'
         }
     })
 
@@ -22,7 +23,7 @@ const readBody = async request => {
     }
 }
 
-export const createHandler = ({ clientId, auth, signUps, repo }) => {
+export const createHandler = ({ getUser, signUps, repo }) => {
     const readGroup = (list, getId) => {
         if (!Array.isArray(list) || !list.length || list.length > MAX_GROUP) {
             throw new InputError(`Pick 1 to ${MAX_GROUP} sign-ups.`)
@@ -53,22 +54,7 @@ export const createHandler = ({ clientId, auth, signUps, repo }) => {
         return members
     }
 
-    const open = {
-        'GET session': async request =>
-            reply(200, { clientId, signedIn: await auth.hasSession(request) }),
-
-        'POST login': async request => {
-            const { credential } = await readBody(request)
-            if (!(await auth.isOwner(credential))) {
-                return reply(403, { error: "That Google account can't manage this ring." })
-            }
-            return reply(200, {}, { 'Set-Cookie': await auth.createCookie() })
-        },
-
-        'POST logout': async () => reply(200, {}, { 'Set-Cookie': auth.clearCookie() })
-    }
-
-    const ownerOnly = {
+    const routes = {
         'GET sign-ups': async () => reply(200, { signUps: await signUps.list() }),
 
         'POST accept': async request => {
@@ -100,10 +86,13 @@ export const createHandler = ({ clientId, auth, signUps, repo }) => {
             return reply(403, { error: 'Wrong origin.' })
         }
         try {
-            if (Object.hasOwn(open, route)) return await open[route](request)
-            if (!(await auth.hasSession(request))) return reply(401, { error: 'Sign in first.' })
-            if (Object.hasOwn(ownerOnly, route)) return await ownerOnly[route](request)
-            return reply(404, { error: 'Not found.' })
+            const user = await getUser()
+            if (!user) return reply(401, { error: 'Sign in first.' })
+            if (!user.roles?.includes(OWNER_ROLE)) {
+                return reply(403, { error: `${user.email} can't manage this ring.` })
+            }
+            if (!Object.hasOwn(routes, route)) return reply(404, { error: 'Not found.' })
+            return await routes[route](request)
         } catch (error) {
             if (error instanceof InputError) return reply(400, { error: error.message })
             console.error(error)
