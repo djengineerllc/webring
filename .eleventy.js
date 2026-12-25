@@ -67,6 +67,7 @@ module.exports = function (config) {
 
     config.addPassthroughCopy('src/assets/images')
     config.addPassthroughCopy('src/assets/fonts')
+    config.addPassthroughCopy('src/assets/scripts/admin.js')
 
     return {
         dir: {

@@ -1,0 +1,15 @@
+.admin {
+    &__sign-in {
+        display: flex;
+        justify-content: center;
+        min-height: 44px;
+    }
+
+    &__sign-up {
+        margin-bottom: 1.5rem;
+    }
+
+    &__links a {
+        color: #00e;
+    }
+}
