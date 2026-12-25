@@ -8,6 +8,11 @@
         <input type="url" name="url" id="input-url" class="form__input" placeholder="https://www.franks-site.org" required />
     </p>
     <p class="form__field">
+        <label for="input-email" class="form__label">Your Email:</label>
+        <input type="email" name="email" id="input-email" class="form__input" placeholder="frank@franks-site.org" aria-describedby="email-note" autocomplete="email" required />
+        <small id="email-note">Only used to reply about joining. Never published.</small>
+    </p>
+    <p class="form__field">
         <label for="input-feed" class="form__label">RSS Feed URL (optional):</label>
         <input type="url" name="feed" id="input-feed" class="form__input" placeholder="https://www.franks-site.org/feed.xml" />
     </p>

@@ -1,1 +1,13 @@
-[]
+[
+    {
+        "title": "DJ Engineer's Control Room",
+        "url": "https://djengineer-control-room.netlify.app/",
+        "feed": null,
+        "mix": {
+            "title": "DiamondGeezer Mix",
+            "url": "https://djengineer-control-room.netlify.app/booth/",
+            "bpm": 123,
+            "key": "8A"
+        }
+    }
+]
