@@ -1,10 +1,10 @@
-{% set r = 170 %}
+{% set r = 140 %}
 {% set ri = 50 %}
-{% set w = 600 %}
-{% set h = 440 %}
+{% set w = 720 %}
+{% set h = 340 %}
 {% set nodes = members|mapNodes(r, w, h) %}
 
-<svg class="map {% if members|length > 10 %}map--dense{% endif %}" width="{{ w }}" height="{{ h }}" xmlns="http://www.w3.org/2000/svg" xmlns:xlink= "http://www.w3.org/1999/xlink">
+<svg class="map {% if members|length > 24 %}map--dense{% endif %}" viewBox="0 0 {{ w }} {{ h }}" xmlns="http://www.w3.org/2000/svg" xmlns:xlink= "http://www.w3.org/1999/xlink">
     <circle cx="{{ w/2 }}" cy="{{ h/2 }}" r="{{ r }}" class="map__circle"></circle>
     <clipPath id="map-image-mask">
         <circle cx="{{ w/2 }}" cy="{{ h/2 }}" r="{{ ri }}" />
@@ -15,7 +15,7 @@
         <circle cx="{{ w/2 }}" cy="{{ h/2 }}" r="{{ ri }}" class="map__center"></circle>
     {% endif %}
     {% for node in nodes %}
-        <a href="{{ node.url }}"><circle r="10" cx="{{ node.x }}" cy="{{ node.y }}" class="map__node"></circle></a>
-        <text x="{{ node.x }}" y="{{ node.y - 15 }}" text-anchor="middle" class="map__tooltip">{{ node.title }}</text>
+        <a href="{{ node.url }}" aria-label="{{ node.title }}"><circle r="10" cx="{{ node.x }}" cy="{{ node.y }}" class="map__node"></circle></a>
+        {% set right = node.x >= w/2 %}<text x="{{ node.x + (18 if right else -18) }}" y="{{ node.y + 5 }}" text-anchor="{{ 'start' if right else 'end' }}" class="map__tooltip">{{ node.title }}</text>
     {% endfor %}
 </svg>

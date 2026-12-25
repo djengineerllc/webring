@@ -4,45 +4,37 @@ layout: base
 
 {% include 'webring.njk' %}
 
-<div class="markdown">
-    <h2>What's this?</h2>
-    <p>
-        A community of sites around a common topic, also known as a <a href="https://en.wikipedia.org/wiki/Webring">webring</a>. 
-        Each member includes a badge on their site that links to the previous and next sites in the ring. 
-        Kids in the 90s used to love it!
-    </p>
+<section class="panel">
+    <h2 class="panel__title">Map of the ring</h2>
+    {% include 'map.njk' %}
+</section>
 
-    <h2>How to join</h2>
-    <p>
-        To join the webring, <a href="{{ meta.repo }}/compare">open a pull request</a> 
-        and supply the name and URL of your site. If you publish a RSS feed, you can provide that as well.
-    </p>
-    <p>
-        If you don't have a Github account, you can also use this form to sign up. 
-        The webring admins will then look at your site and handle your request.
-    </p>
+<section class="panel" id="join">
+    <h2 class="panel__title">Join the ring</h2>
+    <div class="panel__body">
+        <p>
+            A <a href="https://en.wikipedia.org/wiki/Webring">webring</a> is a circle of sites about the same thing.
+            Every member puts the ring's banner on their page, and visitors click from one site to the next.
+        </p>
+        <p>
+            Fill in this form and the ring's owner will look at your site, or
+            <a href="{{ meta.repo }}/compare">open a pull request</a> on GitHub.
+        </p>
+        {% include 'signupform.njk' %}
+    </div>
+</section>
 
-    {% include 'signupform.njk' %}
+<section class="panel" id="banner">
+    <h2 class="panel__title">Get the banner</h2>
+    <div class="panel__body">
+        <p>Once you're in, paste this into your page and put your own name in it:</p>
+        {% highlight 'html' %}{% include 'snippet.njk' %}{% endhighlight %}
 
-    <h2>Add the banner</h2>
-    <p>
-        Once you've joined the ring, copy this code snippet into your site:
-    </p>
+        <p>It looks like this:</p>
+        <webring-banner owner="Your Name Here"></webring-banner>
 
-    {% highlight 'html' %}{% include 'snippet.njk' %}{% endhighlight %}
-
-    <p>
-        It will render this banner that links to the other members:
-    </p>
-
-    {% include 'snippet.njk' %}
-
-    <h2>Want to host your own webring?</h2>
-    <p>
-        If you want to start your own webring, fork 
-        <a href="https://github.com/maxboeck/webring">this project</a> on Github 
-        and follow the instructions in the README.
-    </p>
-
-    {% include 'github.njk' %}
-</div>
+        <p>Dark page? Add <code>theme="midnight"</code> after <code>webring-banner</code>:</p>
+        <webring-banner owner="Your Name Here" theme="midnight"></webring-banner>
+        <script async src="/embed.js" charset="utf-8"></script>
+    </div>
+</section>

@@ -1,32 +1,27 @@
 .map {
+    display: block;
+    width: 100%;
+
     &__circle {
         fill: transparent;
-        stroke: $gray-light;
+        stroke: $bevel;
         stroke-width: 3;
     }
-    &__title {
-        font-size: 1rem;
-        font-weight: bold;
-    }
+
     &__center {
-        fill: $brand-primary;
-        fill-opacity: 0.25;
+        fill: $title-bar;
     }
-    &__image {
-        border-radius: 50%;
-    }
+
     &__node {
-        fill: $gray-dark;
-        stroke-width: 5;
-        stroke-opacity: 0;
-        stroke: $brand-primary;
+        fill: $link;
 
         &:hover {
-            fill: $brand-primary;
-            stroke-opacity: 1;
+            fill: $link-hover;
         }
     }
+
     &__tooltip {
+        fill: $text;
         font-weight: bold;
     }
 }
@@ -35,7 +30,9 @@
     .map__tooltip {
         opacity: 0;
     }
-    .map__node:hover + .map__tooltip {
+
+    a:hover + .map__tooltip,
+    a:focus + .map__tooltip {
         opacity: 1;
     }
 }

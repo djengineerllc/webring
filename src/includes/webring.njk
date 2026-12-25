@@ -1,22 +1,28 @@
-<article class="webring">
-    <header class="webring__header">
-        <h1 class="webring__title">{{ meta.title }}</h1>
-        <p>{{ meta.description }}</p>
-        <a href="/code-of-conduct">Code of Conduct</a>
-    </header>
-        
-    <div class="webring__body">
-        <div class="webring__subtitle">
-            <h2 class="h3">Members ({{ members | length }})</h2>
-            <a href="/feeds.xml">RSS Feeds</a>
-        </div>
+<header class="masthead">
+    <h1 class="masthead__title">{{ meta.title }}</h1>
+    <p class="masthead__tagline">{{ meta.description }}</p>
+    <nav>
+        [<a href="/#members">List Sites</a>]
+        [<a href="/random">Random Site</a>]
+        [<a href="/#join">Join the Ring</a>]
+        [<a href="/#banner">Get the Banner</a>]
+        [<a href="/code-of-conduct/">Rules</a>]
+    </nav>
+</header>
 
-        <ol class="webring__memberlist">
-            {% for member in members %}
-            <li class="webring__member">
-                <a href="{{ member.url }}" class="webring__link">{{ member.title }}</a>
-            </li>
-            {% endfor %}
-        </ol>
-    </div>
-</article>
+<section class="panel" id="members">
+    <h2 class="panel__title">Sites in the ring ({{ members | length }})</h2>
+    <table class="sites">
+        <thead><tr><th>#</th><th>Site</th><th>RSS</th></tr></thead>
+        <tbody>
+        {% for member in members %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><a href="{{ member.url }}">{{ member.title }}</a></td>
+                <td>{% if member.feed %}<a href="{{ member.feed }}" aria-label="RSS feed for {{ member.title }}">Feed</a>{% else %}-{% endif %}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <p class="panel__footer">[<a href="/feeds.xml">All feeds (OPML)</a>]</p>
+</section>

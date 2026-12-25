@@ -9,11 +9,6 @@ export default [
         languageOptions: { sourceType: 'commonjs', globals: globals.node }
     },
     {
-        // Bundled by netlify-lambda: ES imports alongside a CommonJS `exports`
-        files: ['_lambda/**/*.js'],
-        languageOptions: { sourceType: 'module', globals: globals.node }
-    },
-    {
         files: ['**/*.mjs'],
         languageOptions: { globals: globals.node }
     }

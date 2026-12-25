@@ -6,16 +6,30 @@ const members = require('../../src/data/members.json')
 const meta = require('../../src/data/meta.json')
 
 test('homepage shows the ring, its members and its styles', async ({ page }) => {
-    // Keep the test offline: the page embeds the banner from the live site.
-    await page.route(
-        url => url.hostname !== '127.0.0.1',
-        route => route.abort()
-    )
     const stylesheet = page.waitForResponse('**/assets/styles/main.css')
 
     await page.goto('/')
 
     expect((await stylesheet).ok()).toBe(true)
     await expect(page.locator('h1')).toHaveText(meta.title)
+    await expect(page.locator('.sites tbody tr')).toHaveCount(members.length)
     await expect(page.locator('svg a')).toHaveCount(members.length)
+})
+
+test('banner shows the owner and every ring link', async ({ page }) => {
+    await page.goto('/')
+
+    const banner = page.locator('webring-banner').first()
+    await expect(banner).toContainText('is owned by Your Name Here')
+    await expect(banner.locator('.links a')).toHaveText([
+        'Skip Prev',
+        'Prev',
+        'Next',
+        'Skip Next',
+        'Random',
+        'Next 5',
+        'List Sites'
+    ])
+    await expect(banner.getByRole('link', { name: 'Next', exact: true }))
+        .toHaveAttribute('href', /\/next\?from=/)
 })
