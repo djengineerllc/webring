@@ -62,6 +62,10 @@ For dark pages, add `theme="midnight"` after `webring-banner`:
 
 ![The midnight version of the banner: the same links on black, under a glowing Crossfade Ring title](docs/images/banner-midnight.png)
 
+Members can also build their own from plain links to the ring. This one is on [DJ Engineer's Control Room](https://djengineer-control-room.netlify.app/):
+
+![The Control Room's ring banner: a red mixer panel with a crossfader and chunky Prev, Random, Next and Beatmatch buttons](docs/images/banner-control-room.png)
+
 ## Local Development
 
 To build the site locally, run these commands:
