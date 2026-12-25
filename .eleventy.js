@@ -1,5 +1,6 @@
 const syntaxHighlight = require('@11ty/eleventy-plugin-syntaxhighlight')
 const htmlMinifier = require('html-minifier')
+const wrapLabel = require('./lib/wrap-label')
 
 // Netlify runs these functions in production. `eleventy --serve` does not, so
 // answer the same routes from the dev server.
@@ -43,6 +44,7 @@ module.exports = function (config) {
 
             return {
                 title: node.title,
+                label: wrapLabel(node.title),
                 url: node.url,
                 x,
                 y
