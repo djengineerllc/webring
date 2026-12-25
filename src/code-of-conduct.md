@@ -1,10 +1,14 @@
 ---
 layout: page
-title: 'Code of Conduct'
+title: 'Ring Rules'
 ---
 
-# Code of Conduct
+# Ring Rules
 
-Rules for being in this webring.
+1. **Have your own site.** It should be a personal site about mixes, mashups, remixes or music tech, not just a social media profile.
+2. **Keep the banner up.** Put it somewhere visitors can find it. The ring only works if every site links on.
+3. **Share one featured mix.** Give its real BPM and key, and keep the link working.
+4. **Credit your sources.** Name the artists and tracks you used, and only post what you're allowed to share.
+5. **Be decent.** No hate, harassment, malware or spam.
 
-Lorem ipsum dolor sit amet consectetur adipisicing elit. Sed fuga quae labore, at adipisci mollitia consequatur possimus sint dolor corrupti unde aperiam iste cumque repudiandae enim, aliquid optio amet, quo quia. Doloribus eius atque quis. Odit, culpa saepe! Perferendis, ratione. Laboriosam ratione quod doloribus perferendis? Minus sit itaque totam eius.
+The ring's owner can remove sites that break these rules or go offline. You can leave whenever you like: just ask, and take the banner down.

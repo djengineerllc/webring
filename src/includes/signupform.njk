@@ -11,11 +11,31 @@
         <label for="input-feed" class="form__label">RSS Feed URL (optional):</label>
         <input type="url" name="feed" id="input-feed" class="form__input" placeholder="https://www.franks-site.org/feed.xml" />
     </p>
+    <p class="form__field">
+        <label for="input-mix" class="form__label">Featured Mix Title:</label>
+        <input type="text" name="mix-title" id="input-mix" class="form__input" placeholder="Late Night Mix" required />
+    </p>
+    <p class="form__field">
+        <label for="input-mix-url" class="form__label">Featured Mix URL:</label>
+        <input type="url" name="mix-url" id="input-mix-url" class="form__input" placeholder="https://www.franks-site.org/mix" required />
+    </p>
+    <p class="form__field">
+        <label for="input-bpm" class="form__label">BPM:</label>
+        <input type="number" name="mix-bpm" id="input-bpm" class="form__input" min="40" max="250" step="any" placeholder="124" required />
+    </p>
+    <p class="form__field">
+        <label for="input-key" class="form__label">Key:</label>
+        <select name="mix-key" id="input-key" class="form__input" required>
+            <option value="">Pick one</option>
+            {% for key in keys %}<option value="{{ key.camelot }}">{{ key.camelot }} ({{ key.name }})</option>
+            {% endfor %}
+        </select>
+    </p>
     <div class="sr-only" style="visibility:hidden" aria-hidden="true">
         <label for="input-bot">Don’t fill this out if you're human:</label>
         <input type="text" name="bot" id="input-bot" />
     </div>
     <div class="u-align-right">
-        <button type="submit" class="btn btn--primary">Please Add Me!</button>
+        <button type="submit" class="btn">Please Add Me!</button>
     </div>
 </form>

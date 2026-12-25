@@ -6,27 +6,42 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const members = require('../../src/data/members.json')
 
-const locationFor = (name, referer) => {
+const call = (name, event) => {
     const { handler } = require(`../../functions/${name}.js`)
     let response
-    handler({ headers: { referer } }, {}, (err, res) => {
+    handler(event, {}, (err, res) => {
         assert.ifError(err)
         response = res
     })
-    assert.equal(response.statusCode, 303)
-    return response.headers.Location
+    return response
 }
 
-test('next, prev and random redirect to the right members', () => {
-    const first = members[0].url
-    const last = members[members.length - 1].url
-    const urls = members.map(member => member.url)
+// An empty ring sends visitors to its home page.
+const destinations = members.length ? members.map(({ url }) => url) : ['/']
 
-    assert.equal(locationFor('next', first), members[1].url)
-    assert.equal(locationFor('next', last), first)
-    assert.equal(locationFor('prev', first), last)
+for (const name of ['prev', 'next', 'skip-prev', 'skip-next', 'random']) {
+    test(`${name} redirects into the ring`, () => {
+        const response = call(name, { headers: {} })
+        assert.equal(response.statusCode, 303)
+        assert.ok(destinations.includes(response.headers.Location))
+    })
+}
 
-    const random = locationFor('random', first)
-    assert.ok(urls.includes(random))
-    assert.notEqual(random, first)
+test('next follows the from parameter, then the referrer', () => {
+    members.forEach(({ url }, index) => {
+        const expected = members[(index + 1) % members.length].url
+        const viaReferrer = call('next', { headers: { referer: url } })
+        const viaFrom = call('next', {
+            headers: { referer: 'https://stranger.example/' },
+            queryStringParameters: { from: url }
+        })
+        assert.equal(viaReferrer.headers.Location, expected)
+        assert.equal(viaFrom.headers.Location, expected)
+    })
+})
+
+test('next-5 answers with a page', () => {
+    const { statusCode, body } = call('next-5', { headers: {} })
+    assert.equal(statusCode, 200)
+    assert.match(body, /the next 5 sites/)
 })

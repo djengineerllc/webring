@@ -1,43 +1,23 @@
-import members from '../../src/data/members'
+const createRing = require('./ring')
+const members = require('../../src/data/members.json')
 
-export const redirect = site => {
-    const statusMessage = `redirecting to: ${site.url}`
-    console.log(statusMessage)
+const ring = createRing(members)
 
+// The banner passes its page as ?from=, plain links rely on the referrer.
+const getSource = event =>
+    (event.queryStringParameters || {}).from || event.headers.referer
+
+// An empty ring sends visitors to its home page.
+const redirect = site => {
+    const url = site ? site.url : '/'
     return {
         statusCode: 303,
-        headers: { Location: site.url },
-        body: statusMessage
+        headers: { Location: url },
+        body: `redirecting to: ${url}`
     }
 }
 
-export const getIndex = url =>
-    url ? members.findIndex(site => url.includes(site.url)) : -1
+const createOffsetHandler = offset => (event, context, callback) =>
+    callback(null, redirect(ring.getByOffset(getSource(event), offset)))
 
-export const getNext = url => {
-    const index = getIndex(url)
-    if (index !== -1) {
-        const nextIndex = index < members.length - 1 ? index + 1 : 0
-        return members[nextIndex]
-    }
-    console.log('referrer position not found.')
-    return null
-}
-
-export const getPrevious = url => {
-    const index = getIndex(url)
-    if (index !== -1) {
-        const prevIndex = index > 0 ? index - 1 : members.length - 1
-        return members[prevIndex]
-    }
-    console.log('referrer position not found.')
-    return null
-}
-
-export const getRandom = url => {
-    const selection = url
-        ? members.filter(site => !url.includes(site.url))
-        : members
-    const randomIndex = Math.floor(Math.random() * selection.length)
-    return selection[randomIndex]
-}
+module.exports = { createOffsetHandler, getSource, redirect, ring }

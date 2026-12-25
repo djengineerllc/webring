@@ -1,8 +1,4 @@
-import { redirect, getRandom } from './common/utils'
+const { getSource, redirect, ring } = require('./common/utils')
 
-exports.handler = function(event, context, callback) {
-    const { referer } = event.headers
-    const site = getRandom(referer)
-
-    callback(null, redirect(site))
-}
+exports.handler = (event, context, callback) =>
+    callback(null, redirect(ring.getRandom(getSource(event))))

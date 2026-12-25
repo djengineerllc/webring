@@ -1,0 +1,59 @@
+.masthead {
+    padding: 1rem 0 2rem;
+    text-align: center;
+
+    &__title {
+        font-family: $font-family-display;
+        font-size: 2.25rem;
+        color: transparent;
+        background: linear-gradient(90deg, $deck-a, #fff 50%, $deck-b);
+        -webkit-background-clip: text;
+        background-clip: text;
+        filter: drop-shadow(0 0 10px #63f);
+
+        @media (min-width: 600px) {
+            font-size: 4rem;
+        }
+    }
+
+    // A mixer's crossfader, sitting in the middle
+    &__fader {
+        position: relative;
+        width: 220px;
+        height: 28px;
+        margin: 0.5rem auto 1rem;
+
+        &::before {
+            content: '';
+            position: absolute;
+            top: 11px;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, $deck-a, $deck-b);
+        }
+
+        &::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            width: 18px;
+            height: 28px;
+            margin-left: -9px;
+            background: #c0c0c0;
+            border: 3px outset #eee;
+        }
+    }
+
+    &__description {
+        max-width: 36rem;
+        margin: 0 auto 0.75rem;
+    }
+
+    &__tagline {
+        max-width: 36rem;
+        margin: 0.75rem auto;
+        color: $accent;
+        font-weight: bold;
+    }
+}

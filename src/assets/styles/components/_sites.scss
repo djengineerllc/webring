@@ -1,0 +1,27 @@
+.sites {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 3px;
+
+    th,
+    td {
+        padding: 0.25rem 0.6rem;
+        border: 2px inset #666;
+        text-align: left;
+    }
+
+    th {
+        color: $accent;
+    }
+
+    th:not(:nth-child(2)),
+    td:not(:nth-child(2)) {
+        width: 1%;
+        text-align: center;
+    }
+
+    &__empty td:first-child {
+        width: auto;
+        padding: 1rem;
+    }
+}

@@ -1,6 +1,26 @@
 const syntaxHighlight = require('@11ty/eleventy-plugin-syntaxhighlight')
 const htmlMinifier = require('html-minifier')
 
+// Netlify runs these functions in production. `eleventy --serve` does not, so
+// answer the same routes from the dev server.
+const ringRoutes = ['prev', 'next', 'skip-prev', 'skip-next', 'random', 'next-5']
+
+const serveRingRoutes = (req, res, next) => {
+    const { pathname, searchParams } = new URL(req.url, 'http://localhost')
+    const name = pathname.slice(1)
+    if (!ringRoutes.includes(name)) return next()
+
+    const event = {
+        headers: req.headers,
+        queryStringParameters: Object.fromEntries(searchParams)
+    }
+    require(`./_lambda/${name}`).handler(event, {}, (err, response) => {
+        if (err) return next(err)
+        res.writeHead(response.statusCode, response.headers)
+        res.end(response.body)
+    })
+}
+
 module.exports = function (config) {
     config.addPlugin(syntaxHighlight)
 
@@ -32,6 +52,8 @@ module.exports = function (config) {
         }
         return content
     })
+
+    config.setBrowserSyncConfig({ middleware: [serveRingRoutes] })
 
     config.addPassthroughCopy('src/assets/images')
 

@@ -1,176 +1,109 @@
 ---
 permalink: 'embed.js'
 ---
-class WebringBanner extends HTMLElement {
-    constructor() {
-        super();
+(() => {
+    const title = {{ meta.title | dump | safe }};
+    const image = {{ meta.image | dump | safe }};
+    // Link back to wherever this script was loaded from.
+    const ringUrl = new URL(document.currentScript.src).origin;
+    const from = encodeURIComponent(location.origin + location.pathname);
 
-        this.ringtitle = '{{ meta.title }}';
-        this.url = '{{ meta.url }}';
-        this.image = this.url + '/assets/images/{{ meta.image }}';
-        this.membercount = {{ members | length}};
+    const links = [
+        ['Skip Prev', '/skip-prev'],
+        ['Prev', '/prev'],
+        ['Next', '/next'],
+        ['Skip Next', '/skip-next'],
+        ['Random', '/random'],
+        ['Next 5', '/next-5']
+    ].map(([label, path]) => [label, `${ringUrl}${path}?from=${from}`]);
+    links.push(['List Sites', `${ringUrl}/#members`]);
 
-        this.shadowObj = this.attachShadow({ mode: 'open' });
-        this.render();
-    }
+    const escapeHtml = text =>
+        String(text).replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`);
 
-    getStyles() {
-        return `
-        <style>
-          * {
+    const styles = `
+        :host { display: block; }
+        .banner {
             box-sizing: border-box;
-          }
-        
-          :root {
-            font-size: 100%;
-          }
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 3px;
+            border: 8px outset #a9a9a9;
+            background: #fff;
+            color: #000;
+            font: bold 17px/1.35 "Times New Roman", Times, serif;
+            text-align: center;
+        }
+        .top, .links { border: 2px inset #a9a9a9; padding: 6px; }
+        .top { display: flex; align-items: center; justify-content: center; gap: 12px; }
+        .links { margin-top: 3px; }
+        .links span { white-space: nowrap; }
+        p { margin: 0; }
+        p + p { margin-top: 0.8em; }
+        img { width: 96px; height: 96px; object-fit: cover; border: 4px outset #a9a9a9; }
+        a { color: #00e; }
+        a:visited { color: #551a8b; }
+        a:hover, a:focus { color: #e00; }
+        .logo { display: none; }
 
-          :host {
+        .midnight { border-color: #777; background: #000; color: #5fd3c8; }
+        .midnight .top, .midnight .links { border-color: #555; }
+        .midnight .top { display: block; }
+        .midnight img { display: none; }
+        .midnight a { color: #fff; }
+        .midnight a:hover, .midnight a:focus { color: #ff0; }
+        .midnight .logo {
             display: block;
-            width: 100%;
-            font-family: sans-serif;
-            font-size: 16px;
-            text-align:left;
-          }
-  
-          .webring-banner {
-            background-color: #FFF;
-            border: 1px solid #DDD;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px 0 rgba(14, 30, 37, 0.12);
-            max-width:480px;
-          }
+            margin-bottom: 6px;
+            background: linear-gradient(90deg, #2de2ff, #fff 50%, #ff3cc8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font: bold 34px/1.3 "Trebuchet MS", Verdana, sans-serif;
+            filter: drop-shadow(0 0 6px #63f);
+        }
 
-          .webring-banner a {
-            color: #7b16ff;
-            text-decoration:none;
-          }
+        @media (max-width: 480px) {
+            .banner { font-size: 15px; }
+            img { width: 64px; height: 64px; }
+            .image--right { display: none; }
+            .midnight .logo { font-size: 26px; }
+        }
+    `;
 
-          .webring-banner a:hover,
-          .webring-banner a:focus {
-            color: #6200e2;
-            text-decoration:underline;
-          }
+    class WebringBanner extends HTMLElement {
+        connectedCallback() {
+            if (this.shadowRoot) return;
 
-          .webring-banner__header {
-            display:flex;
-            align-items: center;
-            flex-wrap:wrap;
-            position:relative;
-            padding: 1rem;
-            border-bottom: 1px solid #DDD;
-          }
+            const theme = this.getAttribute('theme') === 'midnight' ? 'midnight' : 'classic';
+            const owner = this.getAttribute('owner');
+            const ring = `<a href="${ringUrl}">${escapeHtml(title.replace(/^The /, ''))}</a>`;
+            const picture = side => image
+                ? `<img class="image--${side}" src="${ringUrl}/assets/images/${escapeHtml(image)}" alt="">`
+                : '';
 
-          .webring-banner__description {
-            flex: 1 0 0%;
-            padding-right: 2rem;
-          }
-
-          .webring-banner__image {
-            display:block;
-            width:70px;
-            height:70px;
-            margin-right: 1rem;
-            border-radius:50%;
-          }
-
-          .webring-banner__title {
-            margin:0;
-            font-size:1.25rem;
-            font-weight: bold;
-            line-height:1.2;
-          }
-
-          .webring-banner__info {
-            display:flex;
-            justify-content:center;
-            border-radius:50%;
-            border: 2px solid #DDD;
-            width:1.25rem;
-            height:1.25rem;
-            line-height: 1.25rem;
-            font-size: .75rem;
-            text-align:center;
-            color: #666;
-            text-decoration:none;
-            position:absolute;
-            top:1rem;
-            right:1rem;
-          }
-
-          .webring-banner__links {
-            display:flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            padding: 1rem;
-            margin:0;
-          }
-
-          .webring-banner__link {
-            display:block;
-            text-decoration:none;
-            color: #00ad9f;
-          }
-
-          .webring-banner__link--random {
-            text-align:center;
-          }
-
-          .webring-banner__link--next {
-            text-align:right;
-          }
-
-          @media (min-width:400px) {
-            .webring-banner__link {
-                min-width:100px;
-            }
-            .webring-banner__info {
-                align-items:center;
-            }
-          }
-        </style>
-      `;
+            this.attachShadow({ mode: 'open' }).innerHTML = `
+                <style>${styles}</style>
+                <div class="banner ${theme}">
+                    <div class="top">
+                        ${picture('left')}
+                        <div>
+                            <div class="logo" aria-hidden="true">${escapeHtml(title)}</div>
+                            <p>This ${ring} site ${owner
+                                ? `is owned by <a href="/">${escapeHtml(owner)}</a>.`
+                                : 'is part of the ring.'}</p>
+                            <p>Want to join <a href="${ringUrl}/#join">${escapeHtml(title)}</a>?</p>
+                        </div>
+                        ${picture('right')}
+                    </div>
+                    <div class="links">${links
+                        .map(([label, href]) => `<span>[<a href="${escapeHtml(href)}">${label}</a>]</span>`)
+                        .join(' ')}</div>
+                </div>`;
+        }
     }
 
-    getTemplate() {
-        return `
-          ${this.getStyles()}
-          <div class="webring-banner">
-            <div class="webring-banner__header">
-              <img class="webring-banner__image" src="${this.image}" alt="" />
-              <div class="webring-banner__description">
-                <span>This site is part of</span>
-                <h3 class="webring-banner__title">
-                  <a href="${this.url}">${this.ringtitle}</a>
-                </h3>
-                <span>A webring with ${this.membercount} Members</span>
-              </div>
-              <a class="webring-banner__info" href="https://en.wikipedia.org/wiki/Webring" title="What's this?">?</a>
-            </div>
-            <p class="webring-banner__links">
-              <a 
-                href="${this.url}/prev" 
-                class="webring-banner__link webring-banner__link--prev" 
-                aria-label="Go to previous site"
-              >⬅️Previous</a>
-              <a
-                href="${this.url}/random"
-                class="webring-banner__link webring-banner__link--random" 
-                aria-label="Go to a random site"
-              >😎Random</a>
-              <a
-                href="${this.url}/next"
-                class="webring-banner__link webring-banner__link--next"
-                aria-label="Go to next site"
-              >Next ➡️</a>
-            </p>
-          </div>
-        `;
+    if (!customElements.get('webring-banner')) {
+        customElements.define('webring-banner', WebringBanner);
     }
-
-    render() {
-        this.shadowObj.innerHTML = this.getTemplate();
-    }
-}
-
-customElements.define('webring-banner', WebringBanner);
+})();
