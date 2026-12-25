@@ -147,8 +147,8 @@ test('nothing is readable or writable without a valid session', async () => {
     for (const headers of [{}, { cookie: forged }, { cookie: '__Host-ring-admin=nonsense' }]) {
         const options = { signedIn: false, headers }
         assert.equal((await send('sign-ups', options)).status, 401)
-        assert.equal((await send('accept', { ...options, body: { id, member } })).status, 401)
-        assert.equal((await send('decline', { ...options, body: { id } })).status, 401)
+        assert.equal((await send('accept', { ...options, body: { signUps: [{ id, member }] } })).status, 401)
+        assert.equal((await send('decline', { ...options, body: { ids: [id] } })).status, 401)
     }
     assert.equal(store.entries.size, 1)
     assert.equal(github.commits.length, 0)
@@ -156,7 +156,7 @@ test('nothing is readable or writable without a valid session', async () => {
 
 test("another site cannot act with the owner's session", async () => {
     const { github, send, id } = await setUp()
-    const response = await send('accept', { origin: 'https://evil.example', body: { id, member } })
+    const response = await send('accept', { origin: 'https://evil.example', body: { signUps: [{ id, member }] } })
     assert.equal(response.status, 403)
     assert.equal(github.commits.length, 0)
 })
@@ -171,7 +171,7 @@ test('the queue shows the sign-up without unknown fields', async () => {
 
 test('accepting adds the member after the others and clears the sign-up', async () => {
     const { store, github, send, id } = await setUp()
-    assert.equal((await send('accept', { body: { id, member } })).status, 200)
+    assert.equal((await send('accept', { body: { signUps: [{ id, member }] } })).status, 200)
     const [commit] = github.commits
     assert.deepEqual(commit.members, [existing, {
         title: 'Example Remixes',
@@ -187,13 +187,13 @@ test('accepting adds the member after the others and clears the sign-up', async 
 
 test('accepting retries when members.json changed meanwhile', async () => {
     const { github, send, id } = await setUp({ github: { conflicts: 1 } })
-    assert.equal((await send('accept', { body: { id, member } })).status, 200)
+    assert.equal((await send('accept', { body: { signUps: [{ id, member }] } })).status, 200)
     assert.equal(github.commits.length, 1)
 })
 
 test('a failed save keeps the sign-up', async () => {
     const { store, send, id } = await setUp({ github: { status: 403 } })
-    assert.equal((await send('accept', { body: { id, member } })).status, 502)
+    assert.equal((await send('accept', { body: { signUps: [{ id, member }] } })).status, 502)
     assert.equal(store.entries.size, 1)
 })
 
@@ -208,16 +208,66 @@ const invalid = {
 for (const [name, change] of Object.entries(invalid)) {
     test(`accepting refuses ${name}`, async () => {
         const { store, github, send, id } = await setUp()
-        const response = await send('accept', { body: { id, member: { ...member, ...change } } })
+        const response = await send('accept', { body: { signUps: [{ id, member: { ...member, ...change } }] } })
         assert.equal(response.status, 400)
         assert.equal(github.commits.length, 0)
         assert.equal(store.entries.size, 1)
     })
 }
 
+const setUpGroup = async () => {
+    const context = await setUp()
+    await createSignUps(context.store).add({ ...form, name: 'Second' })
+    const second = { ...member, title: 'Second', url: 'https://second.example/' }
+    const [a, b] = [...context.store.entries.keys()]
+    return { ...context, list: [{ id: a, member }, { id: b, member: second }] }
+}
+
+test('accepting a group saves everyone in one commit', async () => {
+    const { store, github, send, list } = await setUpGroup()
+    assert.equal((await send('accept', { body: { signUps: list } })).status, 200)
+    assert.equal(github.commits.length, 1)
+    assert.deepEqual(github.commits[0].members.map(({ title }) => title), ['First', 'Example Remixes', 'Second'])
+    assert.match(github.commits[0].message, /^feat: add 2 sites to the ring/)
+    assert.equal(store.entries.size, 0)
+})
+
+const badSecond = {
+    'an invalid sign-up': { bpm: '999' },
+    'the same site twice': { url: 'https://www.remixes.example' },
+    'a site already in the ring': { url: 'https://first.example' }
+}
+for (const [name, change] of Object.entries(badSecond)) {
+    test(`a group with ${name} saves nothing and says which one`, async () => {
+        const { store, github, send, list } = await setUpGroup()
+        Object.assign(list[1].member, change)
+        const response = await send('accept', { body: { signUps: list } })
+        assert.equal(response.status, 400)
+        assert.equal((await response.json()).id, list[1].id)
+        assert.equal(github.commits.length, 0)
+        assert.equal(store.entries.size, 2)
+    })
+}
+
+test('declining a group removes only those', async () => {
+    const { store, github, send, list } = await setUpGroup()
+    await createSignUps(store).add({ ...form, name: 'Third' })
+    assert.equal((await send('decline', { body: { ids: list.map(({ id }) => id) } })).status, 200)
+    assert.deepEqual([...store.entries.values()].map(({ title }) => title), ['Third'])
+    assert.equal(github.commits.length, 0)
+})
+
+test('empty, repeated or oversized groups are refused', async () => {
+    const { store, send, id } = await setUp()
+    for (const ids of [undefined, [], [id, id], ['../other'], Array(51).fill(id)]) {
+        assert.equal((await send('decline', { body: { ids } })).status, 400)
+    }
+    assert.equal(store.entries.size, 1)
+})
+
 test('declining removes the sign-up without touching the ring', async () => {
     const { store, github, send, id } = await setUp()
-    assert.equal((await send('decline', { body: { id } })).status, 200)
+    assert.equal((await send('decline', { body: { ids: [id] } })).status, 200)
     assert.equal(store.entries.size, 0)
     assert.equal(github.commits.length, 0)
 })

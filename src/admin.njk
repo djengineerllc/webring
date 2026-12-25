@@ -5,11 +5,16 @@ title: Ring admin
 admin: true
 eleventyExcludeFromCollections: true
 ---
-<section class="panel">
+<section class="panel admin">
     <h1 class="panel__title">Ring admin</h1>
     <div class="panel__body">
         <p id="status" role="status">Loading…</p>
         <div id="sign-in" class="admin__sign-in" hidden></div>
+        <div id="group" class="admin__group" hidden>
+            <label><input type="checkbox" id="select-all"> Select All</label>
+            <button type="button" class="btn" id="accept-selected" disabled>Accept Selected</button>
+            <button type="button" class="btn" id="decline-selected" disabled>Decline Selected</button>
+        </div>
         <div id="queue"></div>
         <button type="button" class="btn" id="sign-out" hidden>Sign Out</button>
     </div>
@@ -18,6 +23,7 @@ eleventyExcludeFromCollections: true
 <template id="sign-up">
     <form class="form admin__sign-up">
         <p class="form__field admin__links">
+            <label><input type="checkbox" data-select> Select</label>
             [<a data-link="url" target="_blank" rel="noopener noreferrer">Open Site</a>]
             [<a data-link="mixUrl" target="_blank" rel="noopener noreferrer">Open Mix</a>]
             [<a data-link="email">Email Them</a>]
@@ -35,6 +41,7 @@ eleventyExcludeFromCollections: true
                 {% for key in keys %}<option value="{{ key.camelot }}">{{ key.camelot }} ({{ key.name }})</option>
                 {% endfor %}
             </select></label></p>
+        <p class="form__field admin__error" data-error role="alert"></p>
         <button type="submit" class="btn">Accept</button>
         <button type="button" class="btn" data-decline>Decline</button>
     </form>

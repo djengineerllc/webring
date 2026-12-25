@@ -3,7 +3,13 @@ const MAX_URL = 500
 const KEY = /^(?:[1-9]|1[0-2])[AB]$/
 
 // A problem the owner can fix in the form, so its message is safe to show.
-export class InputError extends Error {}
+// `index` says which sign-up in a group it is about.
+export class InputError extends Error {
+    constructor(message, index) {
+        super(message)
+        this.index = index
+    }
+}
 
 const readTitle = (value, label) => {
     const text = typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : ''

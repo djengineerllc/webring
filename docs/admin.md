@@ -5,6 +5,7 @@
 - Each sign-up that passes Netlify's spam check is queued in Netlify Blobs by `_admin/sign-up.mjs`.
 - **Accept** commits the member to `src/data/members.json` on `master`, and Netlify republishes the ring. The email address is never committed.
 - **Decline** only removes the sign-up. Nobody is notified in either case.
+- Tick several, or **Select All**, to accept or decline up to 50 at once. A group is accepted in one commit. If one has a problem, nothing is saved and the page marks which one.
 - Both delete the queued copy. The original stays under Forms in Netlify until it is deleted there.
 - Sign-ups sent before this page existed are only under Forms.
 

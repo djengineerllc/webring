@@ -1,6 +1,8 @@
 import { InputError, readMember } from './member.mjs'
 import { isId } from './sign-ups.mjs'
 
+const MAX_GROUP = 50
+
 const reply = (status, body, headers = {}) =>
     new Response(JSON.stringify(body), {
         status,
@@ -21,11 +23,34 @@ const readBody = async request => {
 }
 
 export const createHandler = ({ clientId, auth, signUps, repo }) => {
-    const readId = async ({ id }) => {
-        if (!isId(id) || !(await signUps.has(id))) {
-            throw new InputError('That sign-up is gone. Reload the page.')
+    const readGroup = (list, getId) => {
+        if (!Array.isArray(list) || !list.length || list.length > MAX_GROUP) {
+            throw new InputError(`Pick 1 to ${MAX_GROUP} sign-ups.`)
         }
-        return id
+        const ids = list.map(getId)
+        if (!ids.every(isId) || new Set(ids).size !== ids.length) {
+            throw new InputError('The request was not valid.')
+        }
+        return ids
+    }
+
+    const removeAll = ids => Promise.all(ids.map(id => signUps.remove(id)))
+
+    // All or nothing: one bad sign-up stops the group before anything is saved.
+    const readMembers = async (list, ids) => {
+        const members = []
+        for (const [index, { member }] of list.entries()) {
+            try {
+                members.push(readMember(member))
+            } catch (error) {
+                if (error instanceof InputError) error.index = index
+                throw error
+            }
+            if (!(await signUps.has(ids[index]))) {
+                throw new InputError('That sign-up is gone. Reload the page.', index)
+            }
+        }
+        return members
     }
 
     const open = {
@@ -47,16 +72,21 @@ export const createHandler = ({ clientId, auth, signUps, repo }) => {
         'GET sign-ups': async () => reply(200, { signUps: await signUps.list() }),
 
         'POST accept': async request => {
-            const body = await readBody(request)
-            const member = readMember(body.member)
-            const id = await readId(body)
-            await repo.addMember(member)
-            await signUps.remove(id)
+            const { signUps: list } = await readBody(request)
+            const ids = readGroup(list, signUp => signUp?.id)
+            try {
+                await repo.addMembers(await readMembers(list, ids))
+            } catch (error) {
+                if (!(error instanceof InputError) || error.index === undefined) throw error
+                return reply(400, { error: error.message, id: ids[error.index] })
+            }
+            await removeAll(ids)
             return reply(200, {})
         },
 
         'POST decline': async request => {
-            await signUps.remove(await readId(await readBody(request)))
+            const { ids } = await readBody(request)
+            await removeAll(readGroup(ids, id => id))
             return reply(200, {})
         }
     }
