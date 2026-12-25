@@ -34,3 +34,13 @@ test('banner shows the owner and every ring link', async ({ page }) => {
     await expect(banner.getByRole('link', { name: 'Next', exact: true }))
         .toHaveAttribute('href', /\/next\?from=/)
 })
+
+test('sign-up form asks for an email address and says how it is used', async ({ page }) => {
+    await page.goto('/')
+
+    const email = page.getByLabel('Your Email:')
+    await expect(email).toHaveAttribute('type', 'email')
+    await expect(email).toHaveAttribute('name', 'email')
+    await expect(email).toHaveAttribute('required')
+    await expect(email).toHaveAccessibleDescription(/Never published/)
+})
