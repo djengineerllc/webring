@@ -1,0 +1,11 @@
+---
+permalink: 'mixer-font.js'
+---
+// The mixer banner's font, Silkscreen (SIL Open Font License 1.1). It is a
+// script because browsers block font files that come from another site.
+{% for font in pixelFont %}document.fonts.add(new FontFace(
+    'Crossfade Pixel',
+    Uint8Array.from(atob('{{ font.base64 | safe }}'), char => char.charCodeAt(0)),
+    { weight: '{{ font.weight }}' }
+));
+{% endfor %}
