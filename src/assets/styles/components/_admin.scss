@@ -1,0 +1,37 @@
+.admin {
+    &__group:not([hidden]) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1rem;
+    }
+
+    // Sizes the tick boxes for thumbs.
+    [type='checkbox'] {
+        width: 1.25rem;
+        height: 1.25rem;
+        vertical-align: middle;
+    }
+
+    .btn:disabled {
+        color: #666;
+        cursor: default;
+    }
+
+    &__error {
+        color: #a00000;
+        font-weight: bold;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    &__sign-up {
+        margin-bottom: 1.5rem;
+    }
+
+    &__links a {
+        color: #00e;
+    }
+}

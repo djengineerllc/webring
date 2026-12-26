@@ -10,9 +10,10 @@
   },
   "scripts": {
     "start": "cross-env ELEVENTY_ENV=development eleventy --serve",
-    "build": "cross-env ELEVENTY_ENV=production eleventy && npm run build:lambda",
+    "build": "cross-env ELEVENTY_ENV=production eleventy && npm run build:lambda && npm run build:admin",
     "serve:lambda": "cross-env NODE_OPTIONS=--openssl-legacy-provider netlify-lambda serve _lambda",
     "build:lambda": "cross-env NODE_OPTIONS=--openssl-legacy-provider netlify-lambda build _lambda",
+    "build:admin": "node scripts/build-admin.mjs",
     "lint": "eslint .",
     "test": "node --test tests/unit/*.test.mjs",
     "test:e2e": "playwright test"
@@ -20,9 +21,12 @@
   "dependencies": {
     "@11ty/eleventy": "^0.11.0",
     "@11ty/eleventy-plugin-syntaxhighlight": "^3.0.1",
+    "@netlify/blobs": "^11.1.15",
+    "@netlify/identity": "^2.0.1",
     "clean-css": "^4.2.3",
     "cross-env": "^7.0.3",
     "cssesc": "^3.0.0",
+    "esbuild": "^0.28.2",
     "html-minifier": "^4.0.0",
     "netlify-lambda": "^1.6.3",
     "sass": "1.32.13"
