@@ -9,5 +9,16 @@
             "bpm": 123,
             "key": "8A"
         }
+    },
+    {
+        "title": "Mixphoria",
+        "url": "https://mixphoria.ai/",
+        "feed": "https://mixphoria.ai/feed.xml",
+        "mix": {
+            "title": "Movin' To The Sun x Confide In Me",
+            "url": "https://www.youtube.com/watch?v=Sl1PPuDySQY",
+            "bpm": 125,
+            "key": "4A"
+        }
     }
 ]
