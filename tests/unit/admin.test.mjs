@@ -19,20 +19,53 @@ const createStore = () => {
     }
 }
 
-const createGitHub = (members, { conflicts = 0, status } = {}) => {
+// Acts like the real repository: master only changes by merging a pull request.
+const createGitHub = (members, { conflicts = 0, deny = {} } = {}) => {
     const commits = []
-    const fetch = async (url, { method = 'GET', body } = {}) => {
-        if (method === 'GET') {
-            const content = Buffer.from(JSON.stringify(members)).toString('base64')
-            return Response.json({ content, sha: 'abc' })
+    const branches = new Map([['master', members]])
+    const pulls = []
+    const encode = value => Buffer.from(JSON.stringify(value)).toString('base64')
+
+    const routes = {
+        'GET git/ref/heads/master': () => ({ object: { sha: 'base' } }),
+        'GET contents/src/data/members.json': () => ({ content: encode(branches.get('master')), sha: 'file' }),
+        'POST git/refs': ({ ref }) => {
+            branches.set(ref.replace('refs/heads/', ''), null)
+            return {}
+        },
+        'PUT contents/src/data/members.json': ({ branch, content }) => {
+            if (branch === 'master' || !branches.has(branch)) return 409
+            branches.set(branch, JSON.parse(Buffer.from(content, 'base64')))
+            return { commit: { sha: `head-${branch}` } }
+        },
+        'POST pulls': pull => ({ number: pulls.push(pull) }),
+        'PUT pulls/merge': ({ sha }, number) => {
+            const pull = pulls[number - 1]
+            if (conflicts-- > 0) return 409
+            assert.equal(sha, `head-${pull.head}`)
+            branches.set('master', branches.get(pull.head))
+            commits.push({ title: pull.title, members: branches.get('master') })
+            return {}
+        },
+        'DELETE branch': (body, name) => {
+            branches.delete(name)
+            return {}
         }
-        if (status) return new Response('', { status })
-        if (conflicts-- > 0) return new Response('', { status: 409 })
-        const commit = JSON.parse(body)
-        commits.push({ ...commit, members: JSON.parse(Buffer.from(commit.content, 'base64')) })
-        return Response.json({})
     }
-    return { commits, repo: createRepo({ token: 't', repo: 'o/r', fetch }) }
+
+    const fetch = async (url, { method, body }) => {
+        const path = new URL(url).pathname.replace('/repos/o/r/', '')
+        const [, number] = path.match(/^pulls\/(\d+)\/merge$/) || []
+        const [, branch] = path.match(/^git\/refs\/heads\/(.+)$/) || []
+        const route = number ? 'PUT pulls/merge' : branch ? 'DELETE branch' : `${method} ${path}`
+        assert.ok(routes[route], `unexpected call: ${route}`)
+        const result = deny[route] || routes[route](body && JSON.parse(body), number || branch)
+        return typeof result === 'number'
+            ? new Response('{}', { status: result })
+            : Response.json(result)
+    }
+    const repo = createRepo({ token: 't', repo: 'o/r', fetch, pause: async () => {} })
+    return { commits, branches, pulls, repo }
 }
 
 const form = {
@@ -120,23 +153,38 @@ test('accepting adds the member after the others and clears the sign-up', async 
         feed: null,
         mix: { title: 'Late Night', url: 'https://remixes.example/late', bpm: 124, key: '8A' }
     }])
-    assert.equal(commit.branch, 'master')
-    assert.equal(commit.sha, 'abc')
+    assert.equal(commit.title, 'feat: add remixes.example to the ring')
+    assert.deepEqual([...github.branches.keys()], ['master'])
     assert.equal(JSON.stringify(commit.members).includes('dj@'), false)
     assert.equal(store.entries.size, 0)
 })
 
-test('accepting retries when members.json changed meanwhile', async () => {
-    const { github, send, id } = await setUp({ github: { conflicts: 1 } })
-    assert.equal((await send('accept', { body: { signUps: [{ id, member }] } })).status, 200)
-    assert.equal(github.commits.length, 1)
-})
+for (const conflicts of [1, 5]) {
+    test(`accepting survives ${conflicts} refused merges`, async () => {
+        const { github, send, id } = await setUp({ github: { conflicts } })
+        assert.equal((await send('accept', { body: { signUps: [{ id, member }] } })).status, 200)
+        assert.equal(github.commits.length, 1)
+        assert.deepEqual([...github.branches.keys()], ['master'])
+    })
+}
 
-test('a failed save keeps the sign-up', async () => {
-    const { store, send, id } = await setUp({ github: { status: 403 } })
-    assert.equal((await send('accept', { body: { signUps: [{ id, member }] } })).status, 502)
-    assert.equal(store.entries.size, 1)
-})
+const failures = {
+    'an expired token': [{ 'GET git/ref/heads/master': 401 }, /expired/],
+    'a token that cannot write': [{ 'POST git/refs': 403 }, /Contents and Pull requests/],
+    'a token that cannot open pull requests': [{ 'POST pulls': 403 }, /Contents and Pull requests/],
+    'a merge that is never allowed': [{ 'PUT pulls/merge': 405 }, /rules on master/]
+}
+for (const [name, [deny, message]] of Object.entries(failures)) {
+    test(`${name} is explained, keeps the sign-up and leaves no branch`, async () => {
+        const { store, github, send, id } = await setUp({ github: { deny } })
+        const response = await send('accept', { body: { signUps: [{ id, member }] } })
+        assert.equal(response.status, 502)
+        assert.match((await response.json()).error, message)
+        assert.equal(store.entries.size, 1)
+        assert.equal(github.commits.length, 0)
+        assert.deepEqual([...github.branches.keys()], ['master'])
+    })
+}
 
 const invalid = {
     'a script address': { url: 'javascript:alert(1)' },
@@ -169,7 +217,7 @@ test('accepting a group saves everyone in one commit', async () => {
     assert.equal((await send('accept', { body: { signUps: list } })).status, 200)
     assert.equal(github.commits.length, 1)
     assert.deepEqual(github.commits[0].members.map(({ title }) => title), ['First', 'Example Remixes', 'Second'])
-    assert.match(github.commits[0].message, /^feat: add 2 sites to the ring/)
+    assert.equal(github.commits[0].title, 'feat: add 2 sites to the ring')
     assert.equal(store.entries.size, 0)
 })
 

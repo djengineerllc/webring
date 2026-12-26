@@ -1,3 +1,4 @@
+import { SetupError } from './github.mjs'
 import { InputError, readMember } from './member.mjs'
 import { isId } from './sign-ups.mjs'
 
@@ -96,6 +97,7 @@ export const createHandler = ({ getUser, signUps, repo }) => {
         } catch (error) {
             if (error instanceof InputError) return reply(400, { error: error.message })
             console.error(error)
+            if (error instanceof SetupError) return reply(502, { error: error.message })
             return reply(502, { error: 'Something went wrong. Check the function log in Netlify.' })
         }
     }
