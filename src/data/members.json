@@ -20,5 +20,16 @@
             "bpm": 125,
             "key": "4A"
         }
+    },
+    {
+        "title": "DJ Engineer",
+        "url": "https://djengr.com/",
+        "feed": "https://www.djengr.com/feed.xml",
+        "mix": {
+            "title": "2026 Halloween AI Mix",
+            "url": "https://www.youtube.com/watch?v=yzLatX6jbO0&t=9s",
+            "bpm": 128,
+            "key": "11B"
+        }
     }
 ]
